@@ -9,6 +9,7 @@
   <style>
     :root {
       --bg: #f4f6f8;
+      --bg-grad: linear-gradient(180deg, #eef3f7 0%, #f7f9fb 100%);
       --card: #ffffff;
       --ink: #2c241f;
       --muted: #6c5e53;
@@ -17,6 +18,7 @@
       --border: #cfdbe2;
       --holiday: #b84a5a;
       --festival: #b7791f;
+      --today-bg: none;
     }
 
     * { box-sizing: border-box; }
@@ -24,12 +26,51 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
       color: var(--ink);
       line-height: 1.35;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Lightweight weather motion layer */
+    .weather-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .weather-particle {
+      position: absolute;
+      top: -24px;
+      opacity: 0.45;
+      user-select: none;
+      animation: weatherFall var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+
+    .weather-layer.mode-sun .weather-particle,
+    .weather-layer.mode-glow .weather-particle {
+      top: auto;
+      bottom: -24px;
+      animation: weatherFloat var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes weatherFall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+      100% { transform: translate3d(var(--drift, 24px), 110vh, 0) rotate(220deg); }
+    }
+
+    @keyframes weatherFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.25; }
+      50% { transform: translate3d(var(--drift, 14px), -28vh, 0) scale(1.1); opacity: 0.5; }
     }
 
     .app {
+      position: relative;
+      z-index: 1;
       max-width: 820px;
       margin: 0 auto;
       padding: 10px 12px 24px;
@@ -51,7 +92,7 @@
     .sync-pill {
       font-size: 0.74rem;
       color: var(--muted);
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid var(--border);
       padding: 4px 8px;
       border-radius: 999px;
@@ -70,7 +111,8 @@
     }
 
     .today-banner {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -102,7 +144,7 @@
       height: 32px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.9);
       color: var(--ink);
       font-size: 1.1rem;
       cursor: pointer;
@@ -123,7 +165,7 @@
 
     .month-chip {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.9);
       color: var(--ink);
       border-radius: 999px;
       padding: 6px 12px;
@@ -141,15 +183,29 @@
     }
 
     .hero-card {
+      position: relative;
       display: grid;
       grid-template-columns: 112px 1fr;
       gap: 12px;
       align-items: center;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px;
       margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .weather-stickers {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+      font-size: 0.95rem;
+      opacity: 0.85;
+      pointer-events: none;
     }
 
     .photo-box {
@@ -236,15 +292,17 @@
     }
 
     .day {
-      background: var(--card);
+      position: relative;
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       border-radius: 10px;
-      height: 46px;
-      padding: 4px 5px;
+      height: 50px;
+      padding: 5px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
+      overflow: hidden;
     }
 
     .day.empty {
@@ -253,9 +311,20 @@
       cursor: default;
     }
 
+    /* Photo 13 as today's cell background with readability scrim */
     .day.today {
       border: 2px solid var(--accent);
-      background: var(--accent-soft);
+      background-color: var(--accent-soft);
+      background-image:
+        linear-gradient(180deg, rgba(20, 16, 14, 0.25) 0%, rgba(20, 16, 14, 0.58) 100%),
+        var(--today-bg);
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+    }
+
+    .day.today .dot.note {
+      background: #fff;
     }
 
     .day.selected {
@@ -263,28 +332,17 @@
       outline-offset: -2px;
     }
 
-    .day-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2px;
-    }
-
     .day-num {
+      position: relative;
+      z-index: 1;
       font-weight: 700;
-      font-size: 0.84rem;
-    }
-
-    .today-photo-icon {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid var(--accent);
-      flex-shrink: 0;
+      font-size: 0.86rem;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
     }
 
     .dots {
+      position: relative;
+      z-index: 1;
       display: flex;
       gap: 3px;
       min-height: 6px;
@@ -302,7 +360,8 @@
 
     .holidays-panel {
       margin-top: 10px;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -321,6 +380,8 @@
   </style>
 </head>
 <body>
+  <div class="weather-layer" id="weatherLayer" aria-hidden="true"></div>
+
   <div class="app">
     <div class="topbar">
       <h1>2027 Calendar</h1>
@@ -342,6 +403,7 @@
     </div>
 
     <section class="hero-card">
+      <div class="weather-stickers" id="weatherStickers" aria-hidden="true"></div>
       <div class="photo-box">
         <img id="monthPhoto" alt="Monthly photo" />
       </div>
@@ -369,12 +431,13 @@
 
   <script>
     const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
-    const TODAY_ICON_SLOT = 13;
+    const TODAY_BG_SLOT = 13;
 
     const MONTHS = [
       {
         name: "January", short: "Jan", temp: "8°C – 19°C", season: "North Indian Winter & Fog",
-        palette: { bg: "#f4f6f8", card: "#ffffff", accent: "#4f6d7a", soft: "#e3ecf0", border: "#cfdbe2" },
+        stickers: ["❄️", "🌫️", "☕"], particle: "❄️", mode: "fall",
+        palette: { bg: "#eef3f7", grad: "linear-gradient(180deg, #dde8f0 0%, #f5f8fa 100%)", card: "#ffffff", accent: "#4f6d7a", soft: "#dce7ed", border: "#c5d5df" },
         note: "Crisp mornings, shawl & chai across UP and Delhi-NCR.",
         holidays: [
           { day: 1, title: "New Year's Day", type: "festival" },
@@ -384,7 +447,8 @@
       },
       {
         name: "February", short: "Feb", temp: "11°C – 25°C", season: "Late Winter & Basant",
-        palette: { bg: "#f9f3ec", card: "#fffdf9", accent: "#9c6644", soft: "#f2e5d5", border: "#e2cbb0" },
+        stickers: ["🌼", "☀️", "🌾"], particle: "🌼", mode: "fall",
+        palette: { bg: "#f9f3ec", grad: "linear-gradient(180deg, #f3e5d2 0%, #fcf8f2 100%)", card: "#fffdf9", accent: "#9c6644", soft: "#f2e5d5", border: "#e2cbb0" },
         note: "Pleasant sun, mustard fields, and spring breezes.",
         holidays: [
           { day: 11, title: "Basant Panchami", type: "festival" },
@@ -393,7 +457,8 @@
       },
       {
         name: "March", short: "Mar", temp: "16°C – 32°C", season: "Spring & Holi",
-        palette: { bg: "#fbf2f4", card: "#fffdfd", accent: "#a64d63", soft: "#f5dce3", border: "#e6c3cd" },
+        stickers: ["🌸", "🎨", "🌤️"], particle: "🌸", mode: "fall",
+        palette: { bg: "#fbf2f4", grad: "linear-gradient(180deg, #f5dce4 0%, #fdf8fa 100%)", card: "#fffdfd", accent: "#a64d63", soft: "#f5dce3", border: "#e6c3cd" },
         note: "Warm afternoons, flowering trees, and gulal.",
         holidays: [
           { day: 6, title: "Maha Shivratri", type: "festival" },
@@ -402,7 +467,8 @@
       },
       {
         name: "April", short: "Apr", temp: "22°C – 38°C", season: "Early Summer",
-        palette: { bg: "#faf5e8", card: "#fffefa", accent: "#9e7b2f", soft: "#f2e7c9", border: "#e0cfa3" },
+        stickers: ["☀️", "🥭", "👒"], particle: "✨", mode: "sun",
+        palette: { bg: "#faf5e8", grad: "linear-gradient(180deg, #f4e4b8 0%, #fcf9f0 100%)", card: "#fffefa", accent: "#9e7b2f", soft: "#f2e7c9", border: "#e0cfa3" },
         note: "Bright skies, cotton wear, and mango blossoms.",
         holidays: [
           { day: 14, title: "Ambedkar Jayanti / Baisakhi", type: "holiday" },
@@ -412,7 +478,8 @@
       },
       {
         name: "May", short: "May", temp: "27°C – 43°C", season: "Peak Summer",
-        palette: { bg: "#fdf2e9", card: "#fffcfa", accent: "#b85d2b", soft: "#fae0cc", border: "#ebc7ab" },
+        stickers: ["🌞", "🥤", "🏜️"], particle: "☀️", mode: "sun",
+        palette: { bg: "#fdf2e9", grad: "linear-gradient(180deg, #f7d4b8 0%, #fef9f5 100%)", card: "#fffcfa", accent: "#b85d2b", soft: "#fae0cc", border: "#ebc7ab" },
         note: "Hot days, shade breaks, and cool evenings.",
         holidays: [
           { day: 1, title: "Labour Day", type: "festival" },
@@ -421,7 +488,8 @@
       },
       {
         name: "June", short: "Jun", temp: "28°C – 41°C", season: "Pre-Monsoon",
-        palette: { bg: "#f3f6f2", card: "#fcfdfb", accent: "#5c7a5e", soft: "#e1ebe2", border: "#c7d8c8" },
+        stickers: ["⛅", "💧", "🌿"], particle: "☁️", mode: "glow",
+        palette: { bg: "#f3f6f2", grad: "linear-gradient(180deg, #dbe8dc 0%, #f8fbf8 100%)", card: "#fcfdfb", accent: "#5c7a5e", soft: "#e1ebe2", border: "#c7d8c8" },
         note: "Humid build-up before the first rains.",
         holidays: [
           { day: 21, title: "International Yoga Day", type: "festival" }
@@ -429,7 +497,8 @@
       },
       {
         name: "July", short: "Jul", temp: "26°C – 35°C", season: "Sawan Monsoon",
-        palette: { bg: "#eef5f3", card: "#fafdfc", accent: "#2f7a6d", soft: "#d6ebe6", border: "#b7d8d1" },
+        stickers: ["🌧️", "☔", "🍃"], particle: "💧", mode: "fall",
+        palette: { bg: "#eef5f3", grad: "linear-gradient(180deg, #cbe6e0 0%, #f4faf8 100%)", card: "#fafdfc", accent: "#2f7a6d", soft: "#d6ebe6", border: "#b7d8d1" },
         note: "Rain-washed greenery and cozy indoor hours.",
         holidays: [
           { day: 18, title: "Muharram (Tentative)", type: "holiday" }
@@ -437,7 +506,8 @@
       },
       {
         name: "August", short: "Aug", temp: "26°C – 34°C", season: "Mid-Monsoon",
-        palette: { bg: "#f1f6ec", card: "#fcfefb", accent: "#4e7c3a", soft: "#e1eed8", border: "#c4d9b6" },
+        stickers: ["🌦️", "🌿", "💚"], particle: "🍃", mode: "fall",
+        palette: { bg: "#f1f6ec", grad: "linear-gradient(180deg, #d7e8c8 0%, #f8fbf5 100%)", card: "#fcfefb", accent: "#4e7c3a", soft: "#e1eed8", border: "#c4d9b6" },
         note: "Lush clouds, festive gatherings, and travel.",
         holidays: [
           { day: 15, title: "Independence Day", type: "holiday" },
@@ -446,7 +516,8 @@
       },
       {
         name: "September", short: "Sep", temp: "25°C – 34°C", season: "Retreating Monsoon",
-        palette: { bg: "#f5f4fb", card: "#fdfdff", accent: "#62588c", soft: "#e5e2f5", border: "#ccc6e8" },
+        stickers: ["🌈", "☁️", "🪻"], particle: "✨", mode: "glow",
+        palette: { bg: "#f5f4fb", grad: "linear-gradient(180deg, #dfd9f2 0%, #faf9fe 100%)", card: "#fdfdff", accent: "#62588c", soft: "#e5e2f5", border: "#ccc6e8" },
         note: "Clearing skies and gentle autumn transition.",
         holidays: [
           { day: 4, title: "Janmashtami", type: "festival" },
@@ -455,7 +526,8 @@
       },
       {
         name: "October", short: "Oct", temp: "20°C – 33°C", season: "Sharad & Festive Gold",
-        palette: { bg: "#fcf5ea", card: "#fffdf9", accent: "#b06d24", soft: "#f7e5c8", border: "#e6cb9f" },
+        stickers: ["🍂", "🌼", "✨"], particle: "🍂", mode: "fall",
+        palette: { bg: "#fcf5ea", grad: "linear-gradient(180deg, #f3dcba 0%, #fefaf3 100%)", card: "#fffdf9", accent: "#b06d24", soft: "#f7e5c8", border: "#e6cb9f" },
         note: "Crisp evenings, marigold markets, and light.",
         holidays: [
           { day: 2, title: "Gandhi Jayanti", type: "holiday" },
@@ -465,7 +537,8 @@
       },
       {
         name: "November", short: "Nov", temp: "13°C – 27°C", season: "Diwali & Early Chill",
-        palette: { bg: "#faf2ec", card: "#fffcfa", accent: "#9e472a", soft: "#f4dcd2", border: "#e3bfb0" },
+        stickers: ["🪔", "🍁", "🕯️"], particle: "✨", mode: "glow",
+        palette: { bg: "#faf2ec", grad: "linear-gradient(180deg, #f0d0c2 0%, #fdf8f5 100%)", card: "#fffcfa", accent: "#9e472a", soft: "#f4dcd2", border: "#e3bfb0" },
         note: "Diyas, family warmth, and brisk nights.",
         holidays: [
           { day: 5, title: "Diwali / Deepavali", type: "holiday" },
@@ -475,7 +548,8 @@
       },
       {
         name: "December", short: "Dec", temp: "8°C – 21°C", season: "Deep Winter",
-        palette: { bg: "#f2f5f8", card: "#fcfdff", accent: "#3f5d78", soft: "#dce6f0", border: "#c0d1e2" },
+        stickers: ["🧣", "❄️", "🔥"], particle: "❄️", mode: "fall",
+        palette: { bg: "#f2f5f8", grad: "linear-gradient(180deg, #d3e1ee 0%, #f7fafc 100%)", card: "#fcfdff", accent: "#3f5d78", soft: "#dce6f0", border: "#c0d1e2" },
         note: "Woolens, bonfires, mist, and gratitude.",
         holidays: [
           { day: 25, title: "Christmas Day", type: "holiday" }
@@ -492,6 +566,8 @@
       "Keep your heart soft and your focus clear."
     ];
 
+    const weatherLayer = document.getElementById("weatherLayer");
+    const weatherStickers = document.getElementById("weatherStickers");
     const monthSlider = document.getElementById("monthSlider");
     const prevMonthBtn = document.getElementById("prevMonthBtn");
     const nextMonthBtn = document.getElementById("nextMonthBtn");
@@ -512,6 +588,7 @@
     let activeMonthIndex = 0;
     let selectedDateKey = "2027-01-01";
     let lastKnownDayKey = "";
+    let resolvedTodayBgUrl = "";
 
     const chips = MONTHS.map((m, idx) => {
       const btn = document.createElement("button");
@@ -532,13 +609,31 @@
       return Math.floor((date - start) / 86400000);
     }
 
-    function applyPalette(palette) {
+    function applyWeatherTheme(meta) {
       const root = document.documentElement;
-      root.style.setProperty("--bg", palette.bg);
-      root.style.setProperty("--card", palette.card);
-      root.style.setProperty("--accent", palette.accent);
-      root.style.setProperty("--accent-soft", palette.soft);
-      root.style.setProperty("--border", palette.border);
+      root.style.setProperty("--bg", meta.palette.bg);
+      root.style.setProperty("--bg-grad", meta.palette.grad);
+      root.style.setProperty("--card", meta.palette.card);
+      root.style.setProperty("--accent", meta.palette.accent);
+      root.style.setProperty("--accent-soft", meta.palette.soft);
+      root.style.setProperty("--border", meta.palette.border);
+
+      weatherStickers.textContent = meta.stickers.join(" ");
+
+      weatherLayer.className = `weather-layer mode-${meta.mode}`;
+      weatherLayer.innerHTML = "";
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "weather-particle";
+        el.textContent = meta.particle;
+        el.style.left = `${(i * 8.5 + (i % 3) * 3) % 98}%`;
+        el.style.fontSize = `${0.9 + (i % 3) * 0.35}rem`;
+        el.style.setProperty("--dur", `${7 + (i % 5) * 2.2}s`);
+        el.style.setProperty("--delay", `${-(i * 1.1)}s`);
+        el.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 8)}px`);
+        weatherLayer.appendChild(el);
+      }
     }
 
     function loadPhotoSlot(slotNumber, imgEl, onMissing) {
@@ -551,6 +646,30 @@
         const ext = PHOTO_EXTENSIONS[extIndex++];
         imgEl.onerror = tryNext;
         imgEl.src = `photos/${slotNumber}.${ext}?v=2027`;
+      };
+      tryNext();
+    }
+
+    function resolveTodayBackground(callback) {
+      if (resolvedTodayBgUrl) {
+        callback(resolvedTodayBgUrl);
+        return;
+      }
+      let extIndex = 0;
+      const probe = new Image();
+      const tryNext = () => {
+        if (extIndex >= PHOTO_EXTENSIONS.length) {
+          callback("");
+          return;
+        }
+        const ext = PHOTO_EXTENSIONS[extIndex++];
+        const candidate = `photos/${TODAY_BG_SLOT}.${ext}?v=2027`;
+        probe.onload = () => {
+          resolvedTodayBgUrl = candidate;
+          callback(candidate);
+        };
+        probe.onerror = tryNext;
+        probe.src = candidate;
       };
       tryNext();
     }
@@ -568,7 +687,7 @@
       chips.forEach((c, i) => c.classList.toggle("active", i === activeMonthIndex));
       chips[activeMonthIndex].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 
-      applyPalette(meta.palette);
+      applyWeatherTheme(meta);
       loadPhotoSlot(activeMonthIndex + 1, monthPhoto, () => {
         monthPhoto.removeAttribute("src");
       });
@@ -609,22 +728,10 @@
           (isTodayCell ? " today" : "") +
           (dateKey === selectedDateKey ? " selected" : "");
 
-        const top = document.createElement("div");
-        top.className = "day-top";
-
         const num = document.createElement("div");
         num.className = "day-num";
         num.textContent = d;
-        top.appendChild(num);
-
-        if (isTodayCell) {
-          const todayIcon = document.createElement("img");
-          todayIcon.className = "today-photo-icon";
-          todayIcon.alt = "Today";
-          loadPhotoSlot(TODAY_ICON_SLOT, todayIcon, () => todayIcon.remove());
-          top.appendChild(todayIcon);
-        }
-        cell.appendChild(top);
+        cell.appendChild(num);
 
         const dots = document.createElement("div");
         dots.className = "dots";
@@ -645,6 +752,12 @@
           renderCalendar(activeMonthIndex, new Date());
         });
         calendarGrid.appendChild(cell);
+      }
+
+      if (isCurrentMonth) {
+        resolveTodayBackground((url) => {
+          document.documentElement.style.setProperty("--today-bg", url ? `url("${url}")` : "none");
+        });
       }
 
       holidaysList.innerHTML = "";
