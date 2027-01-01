@@ -3,12 +3,18 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./sw.js"
+  "./sw.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(CORE_ASSETS).catch(() =>
+        cache.addAll(["./", "./index.html", "./manifest.json", "./sw.js"])
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -37,7 +43,7 @@ self.addEventListener("fetch", (event) => {
             response &&
             response.status === 200 &&
             response.type === "basic" &&
-            event.request.url.includes("/photos/")
+            (event.request.url.includes("/photos/") || event.request.url.includes("/icons/"))
           ) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
