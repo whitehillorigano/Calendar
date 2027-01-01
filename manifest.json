@@ -2,7 +2,7 @@
   "id": "/",
   "name": "2027 Monthly Photo Calendar",
   "short_name": "2027 Calendar",
-  "description": "2027 monthly photo calendar with Northern Indian seasonal themes, holidays, today's photo icon, and automatic local date rollover.",
+  "description": "2027 monthly photo calendar with Northern Indian seasonal themes, holidays, today's photo background, and automatic local date rollover.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
