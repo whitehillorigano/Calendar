@@ -18,6 +18,7 @@
       --border: #cfdbe2;
       --holiday: #b84a5a;
       --festival: #b7791f;
+      --month-bg: none;
       --today-bg: none;
     }
 
@@ -46,7 +47,7 @@
     .weather-particle {
       position: absolute;
       top: -24px;
-      opacity: 0.45;
+      opacity: 0.55;
       user-select: none;
       animation: weatherFall var(--dur, 9s) linear var(--delay, 0s) infinite;
     }
@@ -64,8 +65,8 @@
     }
 
     @keyframes weatherFloat {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.25; }
-      50% { transform: translate3d(var(--drift, 14px), -28vh, 0) scale(1.1); opacity: 0.5; }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.3; }
+      50% { transform: translate3d(var(--drift, 14px), -28vh, 0) scale(1.12); opacity: 0.6; }
     }
 
     .app {
@@ -92,7 +93,8 @@
     .sync-pill {
       font-size: 0.74rem;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       padding: 4px 8px;
       border-radius: 999px;
@@ -111,8 +113,8 @@
     }
 
     .today-banner {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -144,7 +146,8 @@
       height: 32px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(6px);
       color: var(--ink);
       font-size: 1.1rem;
       cursor: pointer;
@@ -165,7 +168,8 @@
 
     .month-chip {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(6px);
       color: var(--ink);
       border-radius: 999px;
       padding: 6px 12px;
@@ -188,8 +192,8 @@
       grid-template-columns: 112px 1fr;
       gap: 12px;
       align-items: center;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px;
@@ -204,7 +208,7 @@
       display: flex;
       gap: 4px;
       font-size: 0.95rem;
-      opacity: 0.85;
+      opacity: 0.9;
       pointer-events: none;
     }
 
@@ -213,7 +217,7 @@
       height: 112px;
       border-radius: 12px;
       overflow: hidden;
-      background: var(--accent-soft);
+      background: rgba(227, 236, 240, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -228,7 +232,7 @@
 
     .weather-badge {
       display: inline-block;
-      background: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--accent);
       font-weight: 600;
       font-size: 0.74rem;
@@ -262,7 +266,7 @@
       padding: 5px 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--ink);
     }
 
@@ -272,12 +276,30 @@
       padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--ink);
       cursor: pointer;
     }
 
+    /* Transparent monthly calendar stage with monthly photo backdrop */
+    .calendar-stage {
+      position: relative;
+      border-radius: 16px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background-color: rgba(255, 255, 255, 0.25);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.42) 100%),
+        var(--month-bg);
+      background-size: cover;
+      background-position: center;
+      backdrop-filter: blur(2px);
+    }
+
     .weekdays, .days {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 4px;
@@ -287,14 +309,17 @@
       text-align: center;
       font-weight: 700;
       font-size: 0.74rem;
-      color: var(--muted);
-      padding: 3px 0;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 4px 0;
     }
 
     .day {
       position: relative;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
       height: 50px;
       padding: 5px 6px;
@@ -308,6 +333,7 @@
     .day.empty {
       background: transparent;
       border-color: transparent;
+      backdrop-filter: none;
       cursor: default;
     }
 
@@ -337,7 +363,11 @@
       z-index: 1;
       font-weight: 700;
       font-size: 0.86rem;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .day.today .day-num {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
 
     .dots {
@@ -360,8 +390,8 @@
 
     .holidays-panel {
       margin-top: 10px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -418,10 +448,12 @@
       </div>
     </section>
 
-    <div class="weekdays">
-      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-    </div>
-    <div class="days" id="calendarGrid"></div>
+    <section class="calendar-stage" aria-label="Monthly calendar grid">
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days" id="calendarGrid"></div>
+    </section>
 
     <section class="holidays-panel">
       <h2 id="holidaysHeading">Holidays &amp; Festivals</h2>
@@ -589,6 +621,7 @@
     let selectedDateKey = "2027-01-01";
     let lastKnownDayKey = "";
     let resolvedTodayBgUrl = "";
+    const resolvedMonthBgUrls = {};
 
     const chips = MONTHS.map((m, idx) => {
       const btn = document.createElement("button");
@@ -636,23 +669,13 @@
       }
     }
 
-    function loadPhotoSlot(slotNumber, imgEl, onMissing) {
-      let extIndex = 0;
-      const tryNext = () => {
-        if (extIndex >= PHOTO_EXTENSIONS.length) {
-          if (onMissing) onMissing();
-          return;
-        }
-        const ext = PHOTO_EXTENSIONS[extIndex++];
-        imgEl.onerror = tryNext;
-        imgEl.src = `photos/${slotNumber}.${ext}?v=2027`;
-      };
-      tryNext();
-    }
-
-    function resolveTodayBackground(callback) {
-      if (resolvedTodayBgUrl) {
+    function resolvePhotoSlot(slotNumber, callback) {
+      if (slotNumber === TODAY_BG_SLOT && resolvedTodayBgUrl) {
         callback(resolvedTodayBgUrl);
+        return;
+      }
+      if (resolvedMonthBgUrls[slotNumber]) {
+        callback(resolvedMonthBgUrls[slotNumber]);
         return;
       }
       let extIndex = 0;
@@ -663,9 +686,10 @@
           return;
         }
         const ext = PHOTO_EXTENSIONS[extIndex++];
-        const candidate = `photos/${TODAY_BG_SLOT}.${ext}?v=2027`;
+        const candidate = `photos/${slotNumber}.${ext}?v=2027`;
         probe.onload = () => {
-          resolvedTodayBgUrl = candidate;
+          if (slotNumber === TODAY_BG_SLOT) resolvedTodayBgUrl = candidate;
+          else resolvedMonthBgUrls[slotNumber] = candidate;
           callback(candidate);
         };
         probe.onerror = tryNext;
@@ -683,13 +707,20 @@
     function renderCalendar(monthIndex, now) {
       activeMonthIndex = (monthIndex + 12) % 12;
       const meta = MONTHS[activeMonthIndex];
+      const monthSlot = activeMonthIndex + 1;
 
       chips.forEach((c, i) => c.classList.toggle("active", i === activeMonthIndex));
       chips[activeMonthIndex].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 
       applyWeatherTheme(meta);
-      loadPhotoSlot(activeMonthIndex + 1, monthPhoto, () => {
-        monthPhoto.removeAttribute("src");
+      resolvePhotoSlot(monthSlot, (url) => {
+        if (url) {
+          monthPhoto.src = url;
+          document.documentElement.style.setProperty("--month-bg", `url("${url}")`);
+        } else {
+          monthPhoto.removeAttribute("src");
+          document.documentElement.style.setProperty("--month-bg", "none");
+        }
       });
 
       weatherBadge.textContent = `${meta.season} • ${meta.temp}`;
@@ -755,7 +786,7 @@
       }
 
       if (isCurrentMonth) {
-        resolveTodayBackground((url) => {
+        resolvePhotoSlot(TODAY_BG_SLOT, (url) => {
           document.documentElement.style.setProperty("--today-bg", url ? `url("${url}")` : "none");
         });
       }
