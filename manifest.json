@@ -1,0 +1,26 @@
+{
+  "name": "2027 Monthly Photo Calendar",
+  "short_name": "2027 Calendar",
+  "description": "2027 monthly photo calendar with Northern Indian seasonal themes, holidays, today's photo icon, and automatic local date rollover.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f1e5",
+  "theme_color": "#8f5d46",
+  "icons": [
+    {
+      "src": "photos/13.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "photos/13.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
