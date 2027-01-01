@@ -8,13 +8,13 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #f7f1e5;
-      --card: #fffdf8;
+      --bg: #f4f6f8;
+      --card: #ffffff;
       --ink: #2c241f;
       --muted: #6c5e53;
-      --accent: #8f5d46;
-      --accent-soft: #efe3d6;
-      --border: #e2d5c5;
+      --accent: #4f6d7a;
+      --accent-soft: #e3ecf0;
+      --border: #cfdbe2;
       --holiday: #b84a5a;
       --festival: #b7791f;
     }
@@ -26,104 +26,138 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.35;
     }
 
     .app {
-      max-width: 920px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 10px 12px 24px;
     }
 
     .topbar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
-    .title-group h1 {
+    .topbar h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.1rem;
     }
 
     .sync-pill {
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    select, button {
-      font: inherit;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      cursor: pointer;
+      white-space: nowrap;
     }
 
     button.primary {
+      font: inherit;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
       background: var(--accent);
       color: #fff;
-      border-color: var(--accent);
+      cursor: pointer;
     }
 
     .today-banner {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 20px rgba(44, 36, 31, 0.05);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
     }
 
     .today-date {
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      margin: 0 0 6px;
+      margin: 0 0 2px;
     }
 
     .thought {
       margin: 0;
       font-style: italic;
       color: var(--accent);
-      font-size: 1.05rem;
+      font-size: 0.86rem;
+    }
+
+    .month-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .month-slider {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+      flex: 1;
+      scroll-snap-type: x proximity;
+    }
+
+    .month-slider::-webkit-scrollbar { display: none; }
+
+    .month-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      scroll-snap-align: center;
+    }
+
+    .month-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
     .hero-card {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 16px;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: center;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 700px) {
-      .hero-card { grid-template-columns: 1fr; }
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
     }
 
     .photo-box {
-      position: relative;
-      border-radius: 14px;
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
       overflow: hidden;
       background: var(--accent-soft);
-      min-height: 260px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -132,16 +166,8 @@
     .photo-box img {
       width: 100%;
       height: 100%;
-      max-height: 360px;
       object-fit: cover;
       display: block;
-    }
-
-    .photo-fallback {
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
     }
 
     .weather-badge {
@@ -149,35 +175,75 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
-      font-size: 0.85rem;
-      padding: 4px 10px;
+      font-size: 0.74rem;
+      padding: 3px 8px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta h2 {
+      margin: 0 0 3px;
+      font-size: 1.05rem;
+    }
+
+    .hero-meta p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .note-inline {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .note-inline input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .note-inline button {
+      font: inherit;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
     }
 
     .weekdays, .days {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
 
     .weekdays div {
       text-align: center;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      padding: 6px 0;
+      padding: 3px 0;
     }
 
     .day {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 76px;
-      padding: 7px;
+      border-radius: 10px;
+      height: 46px;
+      padding: 4px 5px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      justify-content: space-between;
       cursor: pointer;
     }
 
@@ -192,77 +258,75 @@
       background: var(--accent-soft);
     }
 
-    .today-badge-wrap {
+    .day.selected {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+
+    .day-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-    }
-
-    .today-photo-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--accent);
-      flex-shrink: 0;
-      background: var(--card);
+      gap: 2px;
     }
 
     .day-num {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.84rem;
     }
 
-    .tag {
-      font-size: 0.7rem;
-      padding: 2px 5px;
-      border-radius: 6px;
-      line-height: 1.2;
-      color: #fff;
+    .today-photo-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      flex-shrink: 0;
     }
 
-    .tag.holiday { background: var(--holiday); }
-    .tag.festival { background: var(--festival); }
+    .dots {
+      display: flex;
+      gap: 3px;
+      min-height: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot.holiday { background: var(--holiday); }
+    .dot.festival { background: var(--festival); }
+    .dot.note { background: var(--accent); }
 
     .holidays-panel {
-      margin-top: 16px;
+      margin-top: 10px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 10px 14px;
     }
 
     .holidays-panel h2 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
+      margin: 0 0 6px;
+      font-size: 0.92rem;
     }
 
     .holidays-panel ul {
       margin: 0;
-      padding-left: 18px;
-    }
-
-    .note-box {
-      margin-top: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.92rem;
+      padding-left: 16px;
+      font-size: 0.82rem;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="title-group">
-        <h1>2027 Monthly Photo Calendar</h1>
-      </div>
-      <div class="controls">
-        <span class="sync-pill" id="clockPill">Syncing...</span>
-        <select id="monthSelect" aria-label="Select Month"></select>
-        <button id="todayBtn" class="primary" type="button">Jump to Today</button>
+      <h1>2027 Calendar</h1>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="sync-pill" id="clockPill">--:--</span>
+        <button id="todayBtn" class="primary" type="button">Today</button>
       </div>
     </div>
 
@@ -271,20 +335,23 @@
       <p class="thought" id="todayThoughtText"></p>
     </section>
 
+    <div class="month-slider-wrap">
+      <button class="nav-btn" id="prevMonthBtn" type="button" aria-label="Previous month">‹</button>
+      <div class="month-slider" id="monthSlider" role="tablist" aria-label="Months"></div>
+      <button class="nav-btn" id="nextMonthBtn" type="button" aria-label="Next month">›</button>
+    </div>
+
     <section class="hero-card">
-      <div class="photo-box" id="photoBox">
+      <div class="photo-box">
         <img id="monthPhoto" alt="Monthly photo" />
-        <div class="photo-fallback" id="photoFallback" hidden></div>
       </div>
-      <div>
+      <div class="hero-meta">
         <span class="weather-badge" id="weatherBadge"></span>
-        <h2 id="monthHeading" style="margin: 0 0 8px;"></h2>
-        <p id="seasonNote" style="margin: 0 0 10px;"></p>
-        <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
-          Photo slot: <strong id="photoSlotLabel"></strong>. Tap any date below to save a personal note locally.
-        </p>
-        <div class="note-box" id="selectedNoteBox">
-          Select a date to view or edit a note.
+        <h2 id="monthHeading"></h2>
+        <p id="seasonNote"></p>
+        <div class="note-inline">
+          <input id="noteInput" type="text" placeholder="Note for selected date..." />
+          <button type="button" id="saveNoteBtn">Save</button>
         </div>
       </div>
     </section>
@@ -306,9 +373,9 @@
 
     const MONTHS = [
       {
-        name: "January", temp: "8°C – 19°C", season: "North Indian Winter & Fog",
+        name: "January", short: "Jan", temp: "8°C – 19°C", season: "North Indian Winter & Fog",
         palette: { bg: "#f4f6f8", card: "#ffffff", accent: "#4f6d7a", soft: "#e3ecf0", border: "#cfdbe2" },
-        note: "Crisp mornings, shawl & chai weather across UP and Delhi-NCR.",
+        note: "Crisp mornings, shawl & chai across UP and Delhi-NCR.",
         holidays: [
           { day: 1, title: "New Year's Day", type: "festival" },
           { day: 14, title: "Makar Sankranti / Pongal", type: "festival" },
@@ -316,7 +383,7 @@
         ]
       },
       {
-        name: "February", temp: "11°C – 25°C", season: "Late Winter & Basant",
+        name: "February", short: "Feb", temp: "11°C – 25°C", season: "Late Winter & Basant",
         palette: { bg: "#f9f3ec", card: "#fffdf9", accent: "#9c6644", soft: "#f2e5d5", border: "#e2cbb0" },
         note: "Pleasant sun, mustard fields, and spring breezes.",
         holidays: [
@@ -325,16 +392,16 @@
         ]
       },
       {
-        name: "March", temp: "16°C – 32°C", season: "Spring & Holi Colors",
+        name: "March", short: "Mar", temp: "16°C – 32°C", season: "Spring & Holi",
         palette: { bg: "#fbf2f4", card: "#fffdfd", accent: "#a64d63", soft: "#f5dce3", border: "#e6c3cd" },
-        note: "Warm afternoons, flowering trees, and festive gulal.",
+        note: "Warm afternoons, flowering trees, and gulal.",
         holidays: [
           { day: 6, title: "Maha Shivratri", type: "festival" },
           { day: 22, title: "Holi (Dhuleti)", type: "holiday" }
         ]
       },
       {
-        name: "April", temp: "22°C – 38°C", season: "Early Summer & Loo Onset",
+        name: "April", short: "Apr", temp: "22°C – 38°C", season: "Early Summer",
         palette: { bg: "#faf5e8", card: "#fffefa", accent: "#9e7b2f", soft: "#f2e7c9", border: "#e0cfa3" },
         note: "Bright skies, cotton wear, and mango blossoms.",
         holidays: [
@@ -344,52 +411,52 @@
         ]
       },
       {
-        name: "May", temp: "27°C – 43°C", season: "Peak Summer",
+        name: "May", short: "May", temp: "27°C – 43°C", season: "Peak Summer",
         palette: { bg: "#fdf2e9", card: "#fffcfa", accent: "#b85d2b", soft: "#fae0cc", border: "#ebc7ab" },
-        note: "Hot days, shade breaks, hydration, and cool evenings.",
+        note: "Hot days, shade breaks, and cool evenings.",
         holidays: [
           { day: 1, title: "Labour Day", type: "festival" },
           { day: 20, title: "Buddha Purnima", type: "holiday" }
         ]
       },
       {
-        name: "June", temp: "28°C – 41°C", season: "Pre-Monsoon Heat",
+        name: "June", short: "Jun", temp: "28°C – 41°C", season: "Pre-Monsoon",
         palette: { bg: "#f3f6f2", card: "#fcfdfb", accent: "#5c7a5e", soft: "#e1ebe2", border: "#c7d8c8" },
-        note: "Humid build-up waiting for the first monsoon showers.",
+        note: "Humid build-up before the first rains.",
         holidays: [
           { day: 21, title: "International Yoga Day", type: "festival" }
         ]
       },
       {
-        name: "July", temp: "26°C – 35°C", season: "Sawan Monsoon",
+        name: "July", short: "Jul", temp: "26°C – 35°C", season: "Sawan Monsoon",
         palette: { bg: "#eef5f3", card: "#fafdfc", accent: "#2f7a6d", soft: "#d6ebe6", border: "#b7d8d1" },
-        note: "Rain-washed greenery, petrichor, and cozy indoor hours.",
+        note: "Rain-washed greenery and cozy indoor hours.",
         holidays: [
           { day: 18, title: "Muharram (Tentative)", type: "holiday" }
         ]
       },
       {
-        name: "August", temp: "26°C – 34°C", season: "Mid-Monsoon & Rakhi",
+        name: "August", short: "Aug", temp: "26°C – 34°C", season: "Mid-Monsoon",
         palette: { bg: "#f1f6ec", card: "#fcfefb", accent: "#4e7c3a", soft: "#e1eed8", border: "#c4d9b6" },
-        note: "Lush clouds, festive gatherings, and monsoon travel.",
+        note: "Lush clouds, festive gatherings, and travel.",
         holidays: [
           { day: 15, title: "Independence Day", type: "holiday" },
           { day: 27, title: "Raksha Bandhan", type: "festival" }
         ]
       },
       {
-        name: "September", temp: "25°C – 34°C", season: "Retreating Monsoon",
+        name: "September", short: "Sep", temp: "25°C – 34°C", season: "Retreating Monsoon",
         palette: { bg: "#f5f4fb", card: "#fdfdff", accent: "#62588c", soft: "#e5e2f5", border: "#ccc6e8" },
-        note: "Clearing skies, fresh air, and gentle transition.",
+        note: "Clearing skies and gentle autumn transition.",
         holidays: [
           { day: 4, title: "Janmashtami", type: "festival" },
           { day: 13, title: "Ganesh Chaturthi", type: "festival" }
         ]
       },
       {
-        name: "October", temp: "20°C – 33°C", season: "Sharad & Festive Gold",
+        name: "October", short: "Oct", temp: "20°C – 33°C", season: "Sharad & Festive Gold",
         palette: { bg: "#fcf5ea", card: "#fffdf9", accent: "#b06d24", soft: "#f7e5c8", border: "#e6cb9f" },
-        note: "Crisp evenings, marigold markets, and autumn light.",
+        note: "Crisp evenings, marigold markets, and light.",
         holidays: [
           { day: 2, title: "Gandhi Jayanti", type: "holiday" },
           { day: 17, title: "Dussehra (Vijayadashami)", type: "holiday" },
@@ -397,9 +464,9 @@
         ]
       },
       {
-        name: "November", temp: "13°C – 27°C", season: "Diwali & Early Chill",
+        name: "November", short: "Nov", temp: "13°C – 27°C", season: "Diwali & Early Chill",
         palette: { bg: "#faf2ec", card: "#fffcfa", accent: "#9e472a", soft: "#f4dcd2", border: "#e3bfb0" },
-        note: "Diyas, family warmth, and brisk night air.",
+        note: "Diyas, family warmth, and brisk nights.",
         holidays: [
           { day: 5, title: "Diwali / Deepavali", type: "holiday" },
           { day: 11, title: "Chhath Puja", type: "festival" },
@@ -407,9 +474,9 @@
         ]
       },
       {
-        name: "December", temp: "8°C – 21°C", season: "Deep North Indian Winter",
+        name: "December", short: "Dec", temp: "8°C – 21°C", season: "Deep Winter",
         palette: { bg: "#f2f5f8", card: "#fcfdff", accent: "#3f5d78", soft: "#dce6f0", border: "#c0d1e2" },
-        note: "Woolens, bonfires, mist, and year-end gratitude.",
+        note: "Woolens, bonfires, mist, and gratitude.",
         holidays: [
           { day: 25, title: "Christmas Day", type: "holiday" }
         ]
@@ -425,30 +492,35 @@
       "Keep your heart soft and your focus clear."
     ];
 
-    const monthSelect = document.getElementById("monthSelect");
+    const monthSlider = document.getElementById("monthSlider");
+    const prevMonthBtn = document.getElementById("prevMonthBtn");
+    const nextMonthBtn = document.getElementById("nextMonthBtn");
     const todayBtn = document.getElementById("todayBtn");
     const clockPill = document.getElementById("clockPill");
     const todayDateText = document.getElementById("todayDateText");
     const todayThoughtText = document.getElementById("todayThoughtText");
     const monthPhoto = document.getElementById("monthPhoto");
-    const photoFallback = document.getElementById("photoFallback");
-    const photoSlotLabel = document.getElementById("photoSlotLabel");
     const weatherBadge = document.getElementById("weatherBadge");
     const monthHeading = document.getElementById("monthHeading");
     const seasonNote = document.getElementById("seasonNote");
+    const noteInput = document.getElementById("noteInput");
+    const saveNoteBtn = document.getElementById("saveNoteBtn");
     const calendarGrid = document.getElementById("calendarGrid");
     const holidaysHeading = document.getElementById("holidaysHeading");
     const holidaysList = document.getElementById("holidaysList");
-    const selectedNoteBox = document.getElementById("selectedNoteBox");
 
     let activeMonthIndex = 0;
+    let selectedDateKey = "2027-01-01";
     let lastKnownDayKey = "";
 
-    MONTHS.forEach((m, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = `${idx + 1}. ${m.name} 2027`;
-      monthSelect.appendChild(opt);
+    const chips = MONTHS.map((m, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "month-chip";
+      btn.textContent = m.short;
+      btn.addEventListener("click", () => renderCalendar(idx, new Date()));
+      monthSlider.appendChild(btn);
+      return btn;
     });
 
     function getDayKey(date) {
@@ -457,8 +529,7 @@
 
     function getDayOfYear(date) {
       const start = new Date(date.getFullYear(), 0, 0);
-      const diff = date - start;
-      return Math.floor(diff / 86400000);
+      return Math.floor((date - start) / 86400000);
     }
 
     function applyPalette(palette) {
@@ -484,54 +555,42 @@
       tryNext();
     }
 
-    function loadMonthPhoto(monthIndex) {
-      const slot = monthIndex + 1;
-      photoSlotLabel.textContent = `photos/${slot}.jpg (today icon: photos/${TODAY_ICON_SLOT}.jpg)`;
-      photoFallback.hidden = true;
-      monthPhoto.hidden = false;
-
-      loadPhotoSlot(slot, monthPhoto, () => {
-        monthPhoto.hidden = true;
-        photoFallback.hidden = false;
-        photoFallback.textContent = `Add photos/${slot}.jpg (or .png / .webp) to display this month's photo.`;
-      });
-    }
-
-    function renderSelectedNote(dateKey) {
+    function syncNoteInput() {
       const notes = JSON.parse(localStorage.getItem("cal2027_notes") || "{}");
-      const existing = notes[dateKey] || "";
-      selectedNoteBox.innerHTML = `
-        <label for="noteInput" style="display:block;font-weight:600;margin-bottom:6px;">Note for ${dateKey}</label>
-        <input id="noteInput" type="text" value="${existing.replace(/"/g, "&quot;")}" placeholder="Write a memory or reminder..." style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;" />
-        <button type="button" id="saveNoteBtn">Save Note</button>
-      `;
-      document.getElementById("saveNoteBtn").addEventListener("click", () => {
-        notes[dateKey] = document.getElementById("noteInput").value.trim();
-        localStorage.setItem("cal2027_notes", JSON.stringify(notes));
-        renderCalendar(activeMonthIndex, new Date());
-      });
+      noteInput.placeholder = `Note for ${selectedDateKey}...`;
+      noteInput.value = notes[selectedDateKey] || "";
     }
 
     function renderCalendar(monthIndex, now) {
-      activeMonthIndex = monthIndex;
-      monthSelect.value = monthIndex;
+      activeMonthIndex = (monthIndex + 12) % 12;
+      const meta = MONTHS[activeMonthIndex];
 
-      const meta = MONTHS[monthIndex];
+      chips.forEach((c, i) => c.classList.toggle("active", i === activeMonthIndex));
+      chips[activeMonthIndex].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
       applyPalette(meta.palette);
-      loadMonthPhoto(monthIndex);
+      loadPhotoSlot(activeMonthIndex + 1, monthPhoto, () => {
+        monthPhoto.removeAttribute("src");
+      });
 
       weatherBadge.textContent = `${meta.season} • ${meta.temp}`;
       monthHeading.textContent = `${meta.name} 2027`;
       seasonNote.textContent = meta.note;
       holidaysHeading.textContent = `Holidays & Festivals — ${meta.name} 2027`;
 
-      const firstDay = new Date(2027, monthIndex, 1).getDay();
-      const daysInMonth = new Date(2027, monthIndex + 1, 0).getDate();
+      const firstDay = new Date(2027, activeMonthIndex, 1).getDay();
+      const daysInMonth = new Date(2027, activeMonthIndex + 1, 0).getDate();
       const notes = JSON.parse(localStorage.getItem("cal2027_notes") || "{}");
 
       const isCurrentYear = now.getFullYear() === 2027;
-      const isCurrentMonth = isCurrentYear && now.getMonth() === monthIndex;
+      const isCurrentMonth = isCurrentYear && now.getMonth() === activeMonthIndex;
       const todayNum = now.getDate();
+
+      if (!selectedDateKey.startsWith(`2027-${String(activeMonthIndex + 1).padStart(2, "0")}-`)) {
+        const defaultDay = isCurrentMonth ? todayNum : 1;
+        selectedDateKey = `2027-${String(activeMonthIndex + 1).padStart(2, "0")}-${String(defaultDay).padStart(2, "0")}`;
+      }
+      syncNoteInput();
 
       calendarGrid.innerHTML = "";
       for (let i = 0; i < firstDay; i++) {
@@ -542,57 +601,71 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const isTodayCell = isCurrentMonth && d === todayNum;
-        const cell = document.createElement("div");
-        cell.className = "day" + (isTodayCell ? " today" : "");
-        const dateKey = `2027-${String(monthIndex + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dateKey = `2027-${String(activeMonthIndex + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-        const headerRow = document.createElement("div");
-        headerRow.className = "today-badge-wrap";
+        const cell = document.createElement("div");
+        cell.className =
+          "day" +
+          (isTodayCell ? " today" : "") +
+          (dateKey === selectedDateKey ? " selected" : "");
+
+        const top = document.createElement("div");
+        top.className = "day-top";
 
         const num = document.createElement("div");
         num.className = "day-num";
         num.textContent = d;
-        headerRow.appendChild(num);
+        top.appendChild(num);
 
         if (isTodayCell) {
           const todayIcon = document.createElement("img");
           todayIcon.className = "today-photo-icon";
-          todayIcon.alt = "Today's photo";
-          loadPhotoSlot(TODAY_ICON_SLOT, todayIcon, () => {
-            todayIcon.remove();
-          });
-          headerRow.appendChild(todayIcon);
+          todayIcon.alt = "Today";
+          loadPhotoSlot(TODAY_ICON_SLOT, todayIcon, () => todayIcon.remove());
+          top.appendChild(todayIcon);
         }
+        cell.appendChild(top);
 
-        cell.appendChild(headerRow);
-
-        const matches = meta.holidays.filter((h) => h.day === d);
-        matches.forEach((h) => {
-          const tag = document.createElement("span");
-          tag.className = `tag ${h.type}`;
-          tag.textContent = h.title;
-          cell.appendChild(tag);
+        const dots = document.createElement("div");
+        dots.className = "dots";
+        meta.holidays.filter((h) => h.day === d).forEach((h) => {
+          const dot = document.createElement("span");
+          dot.className = `dot ${h.type}`;
+          dots.appendChild(dot);
         });
-
         if (notes[dateKey]) {
           const dot = document.createElement("span");
-          dot.style.fontSize = "0.72rem";
-          dot.style.color = "var(--accent)";
-          dot.textContent = "✎ " + notes[dateKey];
-          cell.appendChild(dot);
+          dot.className = "dot note";
+          dots.appendChild(dot);
         }
+        cell.appendChild(dots);
 
-        cell.addEventListener("click", () => renderSelectedNote(dateKey));
+        cell.addEventListener("click", () => {
+          selectedDateKey = dateKey;
+          renderCalendar(activeMonthIndex, new Date());
+        });
         calendarGrid.appendChild(cell);
       }
 
       holidaysList.innerHTML = "";
       meta.holidays.forEach((h) => {
         const li = document.createElement("li");
-        li.textContent = `${meta.name} ${h.day}, 2027 — ${h.title} (${h.type})`;
+        li.textContent = `${meta.name} ${h.day} — ${h.title}`;
         holidaysList.appendChild(li);
       });
     }
+
+    saveNoteBtn.addEventListener("click", () => {
+      const notes = JSON.parse(localStorage.getItem("cal2027_notes") || "{}");
+      const val = noteInput.value.trim();
+      if (val) notes[selectedDateKey] = val;
+      else delete notes[selectedDateKey];
+      localStorage.setItem("cal2027_notes", JSON.stringify(notes));
+      renderCalendar(activeMonthIndex, new Date());
+    });
+
+    prevMonthBtn.addEventListener("click", () => renderCalendar(activeMonthIndex - 1, new Date()));
+    nextMonthBtn.addEventListener("click", () => renderCalendar(activeMonthIndex + 1, new Date()));
 
     function syncClockAndDate(forceMonthJump = false) {
       const now = new Date();
@@ -607,24 +680,19 @@
 
       const thoughtIdx = getDayOfYear(now) % THOUGHTS.length;
       todayThoughtText.textContent = `“${THOUGHTS[thoughtIdx]}”`;
-
-      clockPill.textContent = `Local Auto-Sync • ${now.toLocaleTimeString("en-IN", { hour12: false })}`;
+      clockPill.textContent = now.toLocaleTimeString("en-IN", { hour12: false });
 
       if (dayKey !== lastKnownDayKey || forceMonthJump) {
         lastKnownDayKey = dayKey;
         const targetMonth = now.getFullYear() === 2027 ? now.getMonth() : 0;
+        if (forceMonthJump && now.getFullYear() === 2027) {
+          selectedDateKey = `2027-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        }
         renderCalendar(targetMonth, now);
       }
     }
 
-    monthSelect.addEventListener("change", (e) => {
-      renderCalendar(Number(e.target.value), new Date());
-    });
-
-    todayBtn.addEventListener("click", () => {
-      syncClockAndDate(true);
-    });
-
+    todayBtn.addEventListener("click", () => syncClockAndDate(true));
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) syncClockAndDate(false);
     });
